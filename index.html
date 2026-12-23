@@ -4,96 +4,214 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Word Search Generator</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #101411;
+      color: #e0e9e2;
+    }
+    .font-mono-grid {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scrollbar for dark theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #101411;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232f28;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #35473c;
+    }
+  </style>
 </head>
-<body class="bg-[#101411] text-[#e0e9e2] font-sans antialiased min-h-screen p-6 md:p-12">
-  <div class="max-w-3xl mx-auto space-y-8">
-    
-    <!-- Header -->
-    <header class="space-y-2">
-      <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-[#e0e9e2]">Word Search Generator</h1>
-      <p class="text-[#819388] text-sm md:text-base">
+<body class="min-h-screen bg-[#101411] text-[#e0e9e2] p-4 sm:p-6 md:p-8 antialiased">
+  <div class="max-w-6xl mx-auto">
+    <!-- Header Section -->
+    <header class="mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#e0e9e2] mb-2">Word Search Generator</h1>
+      <p class="text-sm sm:text-base text-[#819388] max-w-2xl">
         Enter your words, set the grid size and generate. Copy the puzzle as plain text and paste it into a document, email or chat.
       </p>
     </header>
 
-    <!-- Controls Form -->
-    <main class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#151b18] p-6 rounded-xl border border-[#232f28]">
+    <!-- Main Two-Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       
-      <!-- Left Column: Inputs -->
-      <div class="space-y-4">
+      <!-- Left Controls Panel -->
+      <div class="lg:col-span-5 bg-[#151b18] border border-[#232f28] rounded-xl p-5 sm:p-6 space-y-5 shadow-xl">
+        
+        <!-- Words Input -->
         <div>
-          <label class="block text-xs font-semibold tracking-wider text-[#819388] mb-1">WORDS (ONE PER LINE OR COMMA SEPARATED)</label>
-          <textarea id="wordsInput" rows="6" class="w-auto w-full bg-[#101411] border border-[#232f28] rounded-lg p-3 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a] resize-none"></textarea>
+          <label for="wordsInput" class="block text-xs font-semibold tracking-wider text-[#819388] mb-2">
+            WORDS (ONE PER LINE OR COMMA SEPARATED)
+          </label>
+          <textarea 
+            id="wordsInput" 
+            rows="6" 
+            class="w-full bg-[#101411] border border-[#232f28] rounded-lg p-3 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a] transition resize-y"
+          ></textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <!-- Grid Size & Random Seed -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold tracking-wider text-[#819388] mb-1">GRID SIZE</label>
-            <input type="number" id="gridSize" value="12" min="5" max="25" class="w-full bg-[#101411] border border-[#232f28] rounded-lg p-2.5 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a]">
+            <label for="gridSize" class="block text-xs font-semibold tracking-wider text-[#819388] mb-2">
+              GRID SIZE
+            </label>
+            <input 
+              type="number" 
+              id="gridSize" 
+              value="12" 
+              min="5" 
+              max="25" 
+              class="w-full bg-[#101411] border border-[#232f28] rounded-lg p-2.5 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a] transition"
+            >
           </div>
           <div>
-            <label class="block text-xs font-semibold tracking-wider text-[#819388] mb-1">RANDOM SEED (OPTIONAL)</label>
-            <input type="text" id="seedInput" placeholder="e.g. 12345" class="w-full bg-[#101411] border border-[#232f28] rounded-lg p-2.5 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a]">
+            <label for="seedInput" class="block text-xs font-semibold tracking-wider text-[#819388] mb-2">
+              RANDOM SEED (OPTIONAL)
+            </label>
+            <input 
+              type="text" 
+              id="seedInput" 
+              class="w-full bg-[#101411] border border-[#232f28] rounded-lg p-2.5 text-sm text-[#e0e9e2] focus:outline-none focus:border-[#60c88a] transition"
+            >
           </div>
         </div>
 
+        <!-- Individual Directions -->
         <div>
           <label class="block text-xs font-semibold tracking-wider text-[#819388] mb-2">DIRECTIONS</label>
-          <div class="space-y-2">
-            <label class="flex items-center space-x-3 text-sm cursor-pointer">
-              <input type="checkbox" id="dirAcross" checked class="rounded bg-[#101411] border-[#232f28] text-[#60c88a] focus:ring-0">
-              <span class="text-[#e0e9e2]">Across and down</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirRight" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">→</span>Across (left to right)</span>
             </label>
-            <label class="flex items-center space-x-3 text-sm cursor-pointer">
-              <input type="checkbox" id="dirDiagonals" checked class="rounded bg-[#101411] border-[#232f28] text-[#60c88a] focus:ring-0">
-              <span class="text-[#e0e9e2]">Diagonals</span>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirDown" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↓</span>Down (top to bottom)</span>
             </label>
-            <label class="flex items-center space-x-3 text-sm cursor-pointer">
-              <input type="checkbox" id="dirBackwards" checked class="rounded bg-[#101411] border-[#232f28] text-[#60c88a] focus:ring-0">
-              <span class="text-[#e0e9e2]">Backwards</span>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirLeft" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">←</span>Across backwards</span>
+            </label>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirUp" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↑</span>Down backwards</span>
+            </label>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirDownRight" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↘</span>Diagonal down-right</span>
+            </label>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirDownLeft" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↙</span>Diagonal down-left</span>
+            </label>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirUpRight" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↗</span>Diagonal up-right</span>
+            </label>
+            <label class="flex items-center space-x-2.5 text-sm cursor-pointer bg-[#101411] p-2.5 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+              <input type="checkbox" id="dirUpLeft" checked class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4">
+              <span class="text-[#e0e9e2] text-xs"><span class="text-[#60c88a] font-mono mr-1.5">↖</span>Diagonal up-left</span>
             </label>
           </div>
         </div>
 
-        <button onclick="generatePuzzle()" class="w-full py-3 bg-[#60c88a] text-[#0c120f] font-semibold rounded-lg hover:bg-[#52b078] transition cursor-pointer text-center block">
+        <!-- Generate Button -->
+        <button 
+          type="button"
+          onclick="generatePuzzle()" 
+          class="w-full py-3 bg-[#60c88a] text-[#0c120f] font-semibold rounded-lg hover:bg-[#52b078] active:scale-[0.99] transition cursor-pointer text-center block shadow-md"
+        >
           Generate puzzle
         </button>
       </div>
 
-      <!-- Right Column: Output / Display Area -->
-      <div class="flex flex-col justify-between space-y-4 bg-[#101411] p-4 rounded-lg border border-[#232f28]">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold tracking-wider text-[#819388]">PUZZLE PREVIEW</span>
-            <label class="flex items-center space-x-2 text-xs text-[#60c88a] cursor-pointer">
-              <input type="checkbox" id="highlightToggle" onchange="toggleHighlight()" class="rounded bg-[#151b18] border-[#232f28] text-[#60c88a]">
-              <span>Highlight answers</span>
-            </label>
-          </div>
-          
-          <div id="puzzleOutput" class="font-mono text-center tracking-widest text-sm overflow-x-auto py-6 text-[#e0e9e2] min-h-[220px] flex items-center justify-center">
-            <span class="text-[#819388] font-sans text-xs">Your generated puzzle will appear here...</span>
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="space-y-2 pt-2 border-t border-[#232f28]">
-          <button onclick="copyPuzzle()" class="w-full py-2.5 bg-[#60c88a] text-[#0c120f] font-medium text-sm rounded-lg hover:bg-[#52b078] transition cursor-pointer">
-            Copy puzzle
-          </button>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="copyGridOnly()" class="py-2 bg-[#151b18] text-[#e0e9e2] text-xs font-medium rounded-lg hover:bg-[#232f28] transition border border-[#232f28] cursor-pointer">
+      <!-- Right Preview Panel -->
+      <div class="lg:col-span-7 bg-[#151b18] border border-[#232f28] rounded-xl p-5 sm:p-6 flex flex-col justify-between min-h-[480px] shadow-xl">
+        
+        <!-- Top Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#232f28]">
+          <div class="flex flex-wrap items-center gap-2">
+            <button 
+              type="button"
+              onclick="copyPuzzle()" 
+              class="px-3.5 py-2 bg-[#60c88a] text-[#0c120f] text-xs sm:text-sm font-semibold rounded-lg hover:bg-[#52b078] transition cursor-pointer"
+            >
+              Copy puzzle
+            </button>
+            <button 
+              type="button"
+              onclick="copyGridOnly()" 
+              class="px-3.5 py-2 bg-[#101411] text-[#e0e9e2] border border-[#232f28] text-xs sm:text-sm font-medium rounded-lg hover:border-[#60c88a]/50 transition cursor-pointer"
+            >
               Copy grid only
             </button>
-            <button onclick="copyAnswerKey()" class="py-2 bg-[#151b18] text-[#e0e9e2] text-xs font-medium rounded-lg hover:bg-[#232f28] transition border border-[#232f28] cursor-pointer">
+            <button 
+              type="button"
+              onclick="copyAnswerKey()" 
+              class="px-3.5 py-2 bg-[#101411] text-[#e0e9e2] border border-[#232f28] text-xs sm:text-sm font-medium rounded-lg hover:border-[#60c88a]/50 transition cursor-pointer"
+            >
               Copy answer key
             </button>
           </div>
-        </div>
-      </div>
 
-    </main>
+          <!-- Highlight Answers Toggle -->
+          <label class="flex items-center space-x-2 text-xs sm:text-sm cursor-pointer bg-[#101411] px-3 py-2 rounded-lg border border-[#232f28] hover:border-[#60c88a]/50 transition select-none">
+            <input 
+              type="checkbox" 
+              id="highlightToggle" 
+              onchange="renderPuzzle()" 
+              class="rounded bg-[#151b18] border-[#232f28] accent-[#60c88a] focus:ring-0 w-4 h-4"
+            >
+            <span class="text-[#e0e9e2] font-medium">Highlight answers</span>
+          </label>
+        </div>
+
+        <!-- Puzzle Preview Container -->
+        <div id="previewArea" class="flex-1 flex flex-col items-center justify-center bg-[#101411] border border-[#232f28] rounded-xl p-4 sm:p-6 overflow-x-auto">
+          <!-- Empty Initial State -->
+          <div id="emptyState" class="text-center py-12 px-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#151b18] border border-[#232f28] text-[#819388] mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-[#e0e9e2] mb-1">No puzzle generated yet</p>
+            <p class="text-xs text-[#819388]">Add your words on the left and click <span class="text-[#60c88a]">Generate puzzle</span> to preview it here.</p>
+          </div>
+
+          <!-- Active Puzzle Output -->
+          <div id="puzzleContent" class="hidden w-full flex-col items-center space-y-6">
+            <!-- Status / Skipped words warning if any -->
+            <div id="placementStatus" class="hidden w-full text-xs text-amber-300/90 bg-amber-950/40 border border-amber-800/50 rounded-lg px-3 py-2 text-center"></div>
+
+            <!-- Letter Grid -->
+            <div class="w-full overflow-x-auto flex justify-center py-2">
+              <div id="gridDisplay" class="inline-grid gap-1 sm:gap-1.5 font-mono-grid select-all"></div>
+            </div>
+
+            <!-- Word Bank -->
+            <div class="w-full pt-4 border-t border-[#232f28]">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold tracking-wider text-[#819388]">WORDS TO FIND (<span id="wordCount">0</span>)</span>
+              </div>
+              <div id="wordBankDisplay" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
 
   <script>
@@ -101,68 +219,110 @@
     let currentSolutionGrid = [];
     let placedWords = [];
 
+    // Custom non-blocking toast notification
+    function showMessage(msg, isError = false) {
+      const existing = document.getElementById('toastMessage');
+      if (existing) existing.remove();
+
+      const toast = document.createElement('div');
+      toast.id = 'toastMessage';
+      toast.className = `fixed bottom-5 right-5 px-4 py-3 rounded-lg text-sm font-medium shadow-lg transition-opacity duration-300 z-50 border ${
+        isError 
+          ? 'bg-[#2a1617] text-[#f87171] border-[#7f1d1d]' 
+          : 'bg-[#151b18] text-[#60c88a] border-[#60c88a]/40'
+      }`;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Seeded PRNG (Mulberry32)
+    function createRng(seedStr) {
+      if (!seedStr) return Math.random;
+      let h = 1779033703 ^ seedStr.length;
+      for (let i = 0; i < seedStr.length; i++) {
+        h = Math.imul(h ^ seedStr.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return function() {
+        h = Math.imul(h ^ (h >>> 16), 2246822507);
+        h = Math.imul(h ^ (h >>> 13), 3266489909);
+        return ((h ^= h >>> 16) >>> 0) / 4294967296;
+      };
+    }
+
     function generatePuzzle() {
       const rawText = document.getElementById('wordsInput').value;
-      const words = rawText.split(/[\n,]+/).map(w => w.trim().toUpperCase()).filter(w => w.length > 0);
-      const size = parseInt(document.getElementById('gridSize').value) || 12;
+      // Extract unique clean uppercase alphabetic words
+      const rawWords = rawText
+        .split(/[\n,]+/)
+        .map(w => w.trim().toUpperCase().replace(/[^A-Z]/g, ''))
+        .filter(w => w.length > 0);
+      const words = [...new Set(rawWords)];
+
+      const sizeInput = document.getElementById('gridSize');
+      const size = Math.min(25, Math.max(5, parseInt(sizeInput.value, 10) || 12));
+      sizeInput.value = size;
+
+      const seed = document.getElementById('seedInput').value.trim();
+      const rng = createRng(seed);
 
       if (words.length === 0) {
-        alert('Please enter at least one word.');
+        showMessage('Please enter at least one word.', true);
         return;
       }
 
-      const allowAcross = document.getElementById('dirAcross').checked;
-      const allowDiagonals = document.getElementById('dirDiagonals').checked;
-      const allowBackwards = document.getElementById('dirBackwards').checked;
-
-      let dirs = [];
-      if (allowAcross) {
-        dirs.push([0, 1]); // right
-        dirs.push([1, 0]); // down
-        if (allowBackwards) {
-          dirs.push([0, -1]); // left
-          dirs.push([-1, 0]); // up
-        }
-      }
-      if (allowDiagonals) {
-        dirs.push([1, 1]);   // down-right
-        dirs.push([1, -1]);  // down-left
-        if (allowBackwards) {
-          dirs.push([-1, -1]); // up-left
-          dirs.push([-1, 1]);  // up-right
-        }
-      }
+      // Collect enabled individual directions
+      const dirs = [];
+      if (document.getElementById('dirRight').checked)     dirs.push([0, 1]);   // Across (left to right)
+      if (document.getElementById('dirDown').checked)      dirs.push([1, 0]);   // Down (top to bottom)
+      if (document.getElementById('dirLeft').checked)      dirs.push([0, -1]);  // Across backwards
+      if (document.getElementById('dirUp').checked)        dirs.push([-1, 0]);  // Down backwards
+      if (document.getElementById('dirDownRight').checked) dirs.push([1, 1]);   // Diagonal down-right
+      if (document.getElementById('dirDownLeft').checked)  dirs.push([1, -1]);  // Diagonal down-left
+      if (document.getElementById('dirUpRight').checked)   dirs.push([-1, 1]);  // Diagonal up-right
+      if (document.getElementById('dirUpLeft').checked)    dirs.push([-1, -1]); // Diagonal up-left
 
       if (dirs.length === 0) {
-        alert('Please select at least one direction option.');
+        showMessage('Please select at least one direction before generating.', true);
         return;
       }
 
       // Initialize empty grids
-      let grid = Array(size).fill(null).map(() => Array(size).fill(''));
-      let solutionGrid = Array(size).fill(null).map(() => Array(size).fill(false));
+      const grid = Array.from({ length: size }, () => Array(size).fill(''));
+      const solutionGrid = Array.from({ length: size }, () => Array(size).fill(false));
       placedWords = [];
+      const skippedWords = [];
 
       // Sort words descending by length for better placement success
-      words.sort((a, b) => b.length - a.length);
+      const sortedWords = [...words].sort((a, b) => b.length - a.length);
 
-      for (let word of words) {
+      for (const word of sortedWords) {
+        if (word.length > size) {
+          skippedWords.push(word);
+          continue;
+        }
+
         let placed = false;
         let attempts = 0;
-        while (!placed && attempts < 100) {
+        while (!placed && attempts < 250) {
           attempts++;
-          let dir = dirs[Math.floor(Math.random() * dirs.length)];
-          let row = Math.floor(Math.random() * size);
-          let col = Math.floor(Math.random() * size);
+          const dir = dirs[Math.floor(rng() * dirs.length)];
+          const row = Math.floor(rng() * size);
+          const col = Math.floor(rng() * size);
 
-          let endRow = row + dir[0] * (word.length - 1);
-          let endCol = col + dir[1] * (word.length - 1);
+          const endRow = row + dir[0] * (word.length - 1);
+          const endCol = col + dir[1] * (word.length - 1);
 
           if (endRow >= 0 && endRow < size && endCol >= 0 && endCol < size) {
             let fits = true;
             for (let i = 0; i < word.length; i++) {
-              let r = row + dir[0] * i;
-              let c = col + dir[1] * i;
+              const r = row + dir[0] * i;
+              const c = col + dir[1] * i;
               if (grid[r][c] !== '' && grid[r][c] !== word[i]) {
                 fits = false;
                 break;
@@ -171,8 +331,8 @@
 
             if (fits) {
               for (let i = 0; i < word.length; i++) {
-                let r = row + dir[0] * i;
-                let c = col + dir[1] * i;
+                const r = row + dir[0] * i;
+                const c = col + dir[1] * i;
                 grid[r][c] = word[i];
                 solutionGrid[r][c] = true;
               }
@@ -181,6 +341,10 @@
             }
           }
         }
+
+        if (!placed) {
+          skippedWords.push(word);
+        }
       }
 
       // Fill remaining empty cells with random letters
@@ -188,77 +352,132 @@
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
           if (grid[r][c] === '') {
-            grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
+            grid[r][c] = letters[Math.floor(rng() * letters.length)];
           }
         }
       }
 
+      // Sort placed words alphabetically for clean word bank display
+      placedWords.sort();
+
       currentGrid = grid;
       currentSolutionGrid = solutionGrid;
+
+      // Update status banner if any words couldn't fit
+      const statusEl = document.getElementById('placementStatus');
+      if (skippedWords.length > 0) {
+        statusEl.textContent = `Could not fit ${skippedWords.length} word(s) in a ${size}×${size} grid: ${skippedWords.join(', ')}`;
+        statusEl.classList.remove('hidden');
+      } else {
+        statusEl.classList.add('hidden');
+      }
+
       renderPuzzle();
     }
 
     function renderPuzzle() {
+      const emptyState = document.getElementById('emptyState');
+      const puzzleContent = document.getElementById('puzzleContent');
+      const gridDisplay = document.getElementById('gridDisplay');
+      const wordBankDisplay = document.getElementById('wordBankDisplay');
+      const wordCount = document.getElementById('wordCount');
       const highlight = document.getElementById('highlightToggle').checked;
-      let html = '<div class="inline-block text-left">';
-      for (let r = 0; r < currentGrid.length; r++) {
-        html += '<div class="flex space-x-2 mb-1">';
-        for (let c = 0; c < currentGrid[r].length; c++) {
-          let char = currentGrid[r][c];
-          let isAnswer = currentSolutionGrid[r] && currentSolutionGrid[r][c];
-          let styleClass = (highlight && isAnswer) ? 'text-[#60c88a] font-bold bg-[#151b18] px-1 rounded' : 'text-[#e0e9e2] px-1';
-          html += `<span class="w-6 text-center inline-block ${styleClass}">${char}</span>`;
+
+      if (!currentGrid || currentGrid.length === 0) {
+        emptyState.classList.remove('hidden');
+        puzzleContent.classList.add('hidden');
+        puzzleContent.classList.remove('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      puzzleContent.classList.remove('hidden');
+      puzzleContent.classList.add('flex');
+
+      const size = currentGrid.length;
+      gridDisplay.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+      gridDisplay.innerHTML = '';
+
+      // Adjust cell size based on grid dimensions so it fits cleanly
+      const cellSizeClass = size > 18 
+        ? 'w-6 h-6 text-xs' 
+        : size > 14 
+          ? 'w-7 h-7 text-xs sm:text-sm' 
+          : 'w-8 h-8 sm:w-9 sm:h-9 text-sm sm:text-base';
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const cell = document.createElement('div');
+          const isAnswer = currentSolutionGrid[r][c];
+          
+          let colorClasses = 'bg-[#151b18] text-[#e0e9e2] border-[#232f28]';
+          if (highlight && isAnswer) {
+            colorClasses = 'bg-[#60c88a]/20 text-[#60c88a] border-[#60c88a] font-bold shadow-sm';
+          }
+
+          cell.className = `${cellSizeClass} flex items-center justify-center rounded border ${colorClasses} transition-colors duration-150`;
+          cell.textContent = currentGrid[r][c];
+          gridDisplay.appendChild(cell);
         }
-        html += '</div>';
       }
-      html += '</div>';
-      document.getElementById('puzzleOutput').innerHTML = html;
+
+      // Render word bank
+      wordCount.textContent = placedWords.length;
+      wordBankDisplay.innerHTML = '';
+      for (const word of placedWords) {
+        const badge = document.createElement('span');
+        badge.className = 'px-2.5 py-1 bg-[#151b18] border border-[#232f28] rounded-md text-xs font-mono-grid text-[#e0e9e2] tracking-wide';
+        badge.textContent = word;
+        wordBankDisplay.appendChild(badge);
+      }
     }
 
-    function toggleHighlight() {
-      if (currentGrid.length > 0) {
-        renderPuzzle();
-      }
+    function getGridString() {
+      return currentGrid.map(row => row.join(' ')).join('\n');
     }
 
-    function getGridString(highlightAnswers = false) {
-      if (currentGrid.length === 0) return '';
-      return currentGrid.map((row, r) => 
-        row.map((char, c) => {
-          return char;
-        }).join(' ')
-      ).join('\n');
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showMessage(successMsg);
+      } catch (err) {
+        showMessage('Failed to copy to clipboard.', true);
+      }
+      document.body.removeChild(textarea);
     }
 
     function copyPuzzle() {
       if (currentGrid.length === 0) {
-        alert('Generate a puzzle first!');
+        showMessage('Generate a puzzle first!', true);
         return;
       }
-      let text = getGridString() + '\n\nWords to find:\n' + placedWords.join(', ');
-      navigator.clipboard.writeText(text);
-      alert('Puzzle copied to clipboard!');
+      const text = getGridString() + '\n\nWords to find:\n' + placedWords.join(', ');
+      copyTextToClipboard(text, 'Puzzle copied to clipboard!');
     }
 
     function copyGridOnly() {
       if (currentGrid.length === 0) {
-        alert('Generate a puzzle first!');
+        showMessage('Generate a puzzle first!', true);
         return;
       }
-      navigator.clipboard.writeText(getGridString());
-      alert('Grid copied to clipboard!');
+      copyTextToClipboard(getGridString(), 'Grid copied to clipboard!');
     }
 
     function copyAnswerKey() {
       if (currentGrid.length === 0) {
-        alert('Generate a puzzle first!');
+        showMessage('Generate a puzzle first!', true);
         return;
       }
-      let text = 'ANSWER KEY:\n' + currentGrid.map((row, r) => 
+      const text = 'ANSWER KEY:\n' + currentGrid.map((row, r) => 
         row.map((char, c) => currentSolutionGrid[r][c] ? char : '.').join(' ')
       ).join('\n');
-      navigator.clipboard.writeText(text);
-      alert('Answer key copied to clipboard!');
+      copyTextToClipboard(text, 'Answer key copied to clipboard!');
     }
   </script>
 </body>
